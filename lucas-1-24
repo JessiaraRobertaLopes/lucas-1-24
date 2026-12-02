@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF7F0">
+<title>Lucas 1–24 entre amigas</title>
+<style>
+:root{
+  --creme:#FAF7F0;--noite:#1F2A44;--ouro:#C9A227;--oliva:#6B7A5A;--texto:#2B2B2B;
+  --ouro-claro:rgba(201,162,39,.35);--papel:#FFFDF8;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--creme);color:var(--texto);font:16px/1.55 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+.star{display:inline-block;width:10px;height:10px;background:var(--ouro);flex:none;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.divider{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}
+.divider i{height:1px;width:56px;background:var(--ouro);opacity:.7}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--noite);margin:0}
+
+/* cabeçalho */
+header{text-align:center}
+.eyebrow{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--oliva)}
+header h1{font-size:34px;line-height:1.05;margin-top:6px;text-wrap:balance}
+header h1 em{display:block;color:var(--oliva);font-size:26px}
+.hello{font-size:14px;color:var(--oliva);margin-top:4px}
+
+/* progresso */
+.prog{margin:16px 0 6px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--noite)}
+.bar{flex:1;height:6px;border-radius:6px;background:rgba(201,162,39,.18);overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--ouro);border-radius:6px;transition:width .4s}
+.prog span{white-space:nowrap}
+
+/* faixa de dias */
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 12px;
+  margin:0 -18px;padding-inline:18px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.d{flex:none;scroll-snap-align:center;width:46px;height:56px;border-radius:12px;border:1px solid var(--ouro-claro);
+  background:var(--papel);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;padding:0}
+.d .n{font-family:var(--serif);font-size:21px;line-height:1;color:var(--noite)}
+.d .m{font-size:11px;color:var(--oliva);margin-top:3px}
+.d.today{border:1.5px solid var(--ouro)}
+.d.read::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--oliva)}
+.d.sel{background:var(--noite);border-color:var(--noite)}
+.d.sel .n{color:var(--creme)}.d.sel .m{color:var(--ouro)}
+.d:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,.link:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+
+/* cartão do dia */
+.card{background:var(--papel);border:1px solid var(--ouro);border-radius:16px;padding:20px 18px 18px;margin-top:4px}
+.ref{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--oliva);
+  padding-bottom:10px;border-bottom:1px solid var(--ouro-claro)}
+.ref b{color:var(--noite);font-size:16px;letter-spacing:.02em}
+.card h2{font-style:italic;font-size:30px;line-height:1.1;margin:14px 0 10px;text-wrap:balance}
+.med{margin:0 0 14px}
+.prop{background:rgba(107,122,90,.08);border-left:3px solid var(--oliva);border-radius:0 10px 10px 0;padding:10px 12px;margin:0 0 14px}
+.prop small{display:block;font-size:13px;font-weight:700;color:var(--oliva);letter-spacing:.04em}
+.open{display:inline-block;font-size:14px;color:var(--noite);text-decoration:none;border-bottom:1px solid var(--ouro);padding:4px 0}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:12px;
+  border:1px solid var(--noite);background:var(--noite);color:var(--creme);font-weight:600;cursor:pointer;margin-top:16px}
+.btn.done{background:transparent;color:var(--noite);border-color:var(--oliva)}
+.btn .ck{width:18px;height:18px;border-radius:5px;border:1.5px solid currentColor;position:relative}
+.btn.done .ck{background:var(--oliva);border-color:var(--oliva)}
+.btn.done .ck::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.btn.ghost{background:transparent;color:var(--noite);border-color:var(--ouro);min-height:46px;margin-top:10px}
+.btn[disabled]{opacity:.55;cursor:default}
+
+/* palavra */
+.word{margin-top:20px}
+.word label{display:block;font-family:var(--serif);font-size:20px;color:var(--noite);margin-bottom:6px}
+textarea,input{width:100%;font-size:16px;border:1px solid var(--ouro-claro);border-radius:12px;background:#fff;padding:12px 14px}
+textarea{min-height:76px;resize:vertical}
+.hint{font-size:13px;color:var(--oliva);margin-top:6px;min-height:18px}
+
+/* grupo */
+.group{margin-top:22px}
+.group h3{font-size:22px;display:flex;align-items:center;gap:8px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{font-size:14px;padding:5px 11px;border-radius:999px;background:rgba(107,122,90,.12);color:var(--noite)}
+.empty{font-size:14px;color:var(--oliva);font-style:italic;margin:8px 0}
+.words{list-style:none;margin:12px 0 0;padding:0}
+.words li{padding:12px 0;border-top:1px solid var(--ouro-claro)}
+.words li b{display:block;font-size:13px;color:var(--oliva);font-weight:600;letter-spacing:.03em}
+.words li span{font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--noite);overflow-wrap:anywhere}
+
+/* 25/12 */
+.celebra{text-align:center}
+.celebra h2{margin-top:6px}
+.walk{list-style:none;padding:0;margin:14px 0 0;text-align:left}
+.walk li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ouro-claro);font-size:15px}
+.walk li span{flex:1}
+.walk li i{flex:2;height:5px;border-radius:5px;background:rgba(201,162,39,.18);overflow:hidden;display:block}
+.walk li i b{display:block;height:100%;background:var(--ouro)}
+.walk li em{font-style:normal;font-size:13px;color:var(--oliva);width:44px;text-align:right}
+
+footer{text-align:center;margin-top:30px}
+footer p{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--noite);margin:8px 0 14px;text-wrap:balance}
+.link{background:none;border:0;padding:8px;font-size:13px;color:var(--oliva);text-decoration:underline;cursor:pointer}
+.status{font-size:13px;color:var(--oliva);text-align:center;min-height:18px;margin-top:8px}
+
+/* entrada */
+.gate{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.gate .card{margin-top:22px}
+.gate p{margin:0 0 14px;font-size:15px}
+.gate label{display:block;font-size:14px;font-weight:600;color:var(--noite);margin:12px 0 6px}
+.err{color:#8A3B2E;font-size:14px;min-height:20px;margin-top:10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar b{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- Entrada (primeira vez) -->
+<main class="wrap gate" id="gate" hidden>
+  <header>
+    <div class="eyebrow">Advento 2026</div>
+    <h1>Lucas 1–24<em>entre amigas</em></h1>
+    <div class="divider"><i></i><span class="star"></span><i></i></div>
+    <div class="hello">Um capítulo por dia, de 1º a 24 de dezembro</div>
+  </header>
+  <form class="card" id="gateForm" autocomplete="on">
+    <p>Na primeira vez, diga como as amigas te chamam. O celular guarda para as próximas.</p>
+    <label for="gName">Seu nome</label>
+    <input id="gName" name="nome" required maxlength="40" autocomplete="given-name">
+    <button class="btn" type="submit" id="gBtn">Entrar</button>
+    <div class="err" id="gErr" role="alert"></div>
+  </form>
+</main>
+
+<!-- App -->
+<main class="wrap" id="app" hidden>
+  <header>
+    <div class="eyebrow">Advento 2026</div>
+    <h1>Lucas 1–24<em>entre amigas</em></h1>
+    <div class="hello" id="hello"></div>
+  </header>
+
+  <div class="prog" aria-live="polite"><span id="progTxt">0 de 24</span><div class="bar"><b id="progBar"></b></div></div>
+
+  <nav class="days" id="days" aria-label="Dias de dezembro"></nav>
+
+  <section id="dayView"></section>
+
+  <footer>
+    <div class="divider"><i></i><span class="star"></span><i></i></div>
+    <p>Que a leitura prepare o coração para o verdadeiro Natal.</p>
+    <button class="link" id="swap" type="button">Não é você? Trocar nome</button>
+  </footer>
+  <div class="status" id="status" role="status"></div>
+</main>
+
+<script>
+{
+/* ======= CONFIGURAÇÃO: cole aqui a URL do App da Web do Apps Script ======= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbw7s4hVdvfOYR_kdvVIkDXywPcLhmxMIyC41reKtb9N3sY9ceyHOcMfVgpi0j7HFcCW/exec';
+/* ========================================================================== */
+
+const D = [["Para Deus nada é impossível", "Isabel, que já não esperava, e Maria, jovem e simples, recebem a visita de Deus. O sim de Maria abre espaço para o impossível.", "Dizer sim a algo que Deus tem me pedido."], ["Deus chega na simplicidade", "O Salvador nasce numa manjedoura e é anunciado primeiro a pastores. Maria guarda tudo e medita no coração.", "Guardar no coração uma graça do dia."], ["Preparar o caminho", "João chama à conversão com gestos concretos: repartir, ser justo, não explorar. No batismo, o Pai chama Jesus de Filho amado.", "Endireitar um caminho: um pedido de perdão, uma atitude."], ["Enviado para libertar", "Jesus vence a tentação com a Palavra e, em Nazaré, assume sua missão: boa notícia aos pobres, liberdade aos oprimidos.", "Responder a uma tentação com uma palavra de fé."], ["Fé que abre o telhado", "Amigos carregam o paralítico e, sem espaço, descem a maca pelo telhado. Jesus vê a fé deles. A amizade também leva até Deus.", "Orar por uma amiga, dizendo o nome dela."], ["Casa sobre a rocha", "Felizes os pobres e os que choram. Amar quem não nos ama, não julgar e construir a vida sobre o que Jesus ensina.", "Abençoar alguém difícil em vez de julgar."], ["Muito perdoada, muito amou", "Uma mulher chora aos pés de Jesus diante de olhares que a condenam. Ele vê o seu amor e lhe diz: vai em paz.", "Receber o perdão de Deus sem me condenar."], ["Filha, a tua fé te salvou", "Mulheres seguiam e sustentavam Jesus. Uma, doente havia doze anos, toca o seu manto em segredo, e Ele a chama de filha diante de todos.", "Levar a Jesus, com confiança, aquilo que me pesa."], ["Dai-lhes vós de comer", "Com cinco pães e dois peixes, Jesus alimenta a multidão. O pouco entregue em suas mãos se multiplica.", "Oferecer o pouco que tenho: tempo, escuta, ajuda."], ["A melhor parte", "O samaritano mostra quem é o próximo. Marta serve, Maria escuta: Jesus valoriza o serviço, mas lembra que estar aos seus pés vem primeiro.", "Parar alguns minutos só para escutar."], ["Senhor, ensina-nos a orar", "Jesus ensina o Pai-Nosso e fala do amigo que insiste à meia-noite. Deus é Pai e gosta de ser procurado.", "Orar o Pai-Nosso devagar, frase por frase."], ["Olhai os lírios", "Não viver ansiosa: o Pai cuida dos lírios e dos pássaros. Onde está o nosso tesouro, ali está o coração.", "Entregar a Deus uma preocupação específica."], ["Endireitada pelo toque", "Havia dezoito anos que uma mulher andava encurvada. Jesus a chama, impõe as mãos, e ela se endireita e louva a Deus.", "Nomear o que tem me curvado e entregar."], ["Um lugar à mesa", "Jesus ensina a não buscar os primeiros lugares e a convidar quem não pode retribuir. No Reino há lugar para todos.", "Incluir alguém que costuma ficar de fora."], ["Deus que procura", "A ovelha perdida, a moeda que a mulher procura pela casa, o filho que volta. Deus procura e faz festa a cada reencontro.", "Voltar para Deus naquilo em que me afastei."], ["Fiel no pouco", "Quem é fiel no pouco também é no muito. O rico não viu Lázaro à sua porta: o perigo é não enxergar quem sofre perto.", "Perceber quem está à minha porta."], ["O que voltou para agradecer", "Dez foram curados, só um voltou para agradecer. A gratidão completa o milagre e nos aproxima de quem nos curou.", "Agradecer a Deus e a uma pessoa hoje."], ["Orar sem desanimar", "A viúva insiste até ser ouvida. O publicano só pede misericórdia e volta justificado. Deus ouve a oração humilde e perseverante.", "Retomar um pedido que deixei de fazer."], ["Hoje a salvação entrou nesta casa", "Zaqueu sobe na árvore para ver Jesus, e Jesus pede para ficar em sua casa. O encontro muda a vida inteira.", "Perguntar: o que precisa mudar na minha casa?"], ["Dar a Deus o que é de Deus", "Diante de perguntas armadas, Jesus lembra que pertencemos a Deus. Ele não é Deus de mortos, mas de vivos.", "Entregar a Deus algo que ainda guardo só para mim."], ["Tudo o que tinha", "A viúva pobre dá duas moedinhas, e Jesus diz que ela deu mais que todos. Em tempos difíceis, Ele pede: levantem a cabeça.", "Dar com generosidade, mesmo que seja pouco."], ["Seja feita a tua vontade", "Na ceia, Jesus se entrega no pão e no vinho. No monte das Oliveiras, angustiado, ora: não a minha vontade, mas a tua.", "Orar com sinceridade: seja feita a tua vontade."], ["Pai, perdoa-lhes", "Na cruz, Jesus perdoa e promete o paraíso ao ladrão. As mulheres que o seguiam permanecem até o fim.", "Perdoar alguém, ainda que só em oração."], ["Não ardia o nosso coração?", "As mulheres encontram o túmulo vazio e são as primeiras a anunciar. Em Emaús, Jesus é reconhecido ao partir o pão.", "Contar a alguém o que Deus fez em mim."]];
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try { return localStorage.getItem(k) } catch(e){ return null } },
+  set(k,v){ try { localStorage.setItem(k,v) } catch(e){} },
+  del(k){ try { localStorage.removeItem(k) } catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').trim().toLowerCase();
+
+let me = { name: store.get('l124_name') || '' };
+let items = [];          // respostas do grupo
+let sel = todayDay();    // dia selecionado
+let busy = false;
+
+function todayDay(){
+  const now = new Date(), m = now.getMonth(), d = now.getDate();
+  if (m !== 11) return 1;
+  return Math.min(Math.max(d,1),25);
+}
+
+async function api(payload){
+  if (!API_URL.startsWith('https://')) throw new Error('config');
+  const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(payload) });
+  if (!r.ok) throw new Error('rede');
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.erro || 'erro');
+  return j;
+}
+
+function mine(day){ return items.find(i => i.dia === day && norm(i.nome) === norm(me.name)) || null; }
+function readers(day){ return items.filter(i => i.dia === day && i.leu); }
+function wordsOf(day){ return items.filter(i => i.dia === day && i.palavra); }
+function myCount(){ return items.filter(i => i.leu && norm(i.nome) === norm(me.name)).length; }
+
+function status(msg){ $('#status').textContent = msg || ''; }
+function friendly(e){
+  const m = e && e.message;
+  if (m === 'config') return 'A página ainda não está ligada à planilha.';
+  if (m === 'ocupado') return 'Muitas amigas salvando ao mesmo tempo. Tente de novo.';
+  return 'Não foi possível falar com a planilha agora. Confira a internet e tente de novo.';
+}
+
+/* ---------- render ---------- */
+function renderDays(){
+  const t = todayDay();
+  let h = '';
+  for (let n = 1; n <= 25; n++){
+    const cls = ['d', n===t?'today':'', n===sel?'sel':'', n<=24 && mine(n)?.leu ? 'read':''].join(' ');
+    const lab = n===25 ? 'Natal' : String(n).padStart(2,'0')+'/12';
+    h += `<button class="${cls}" data-d="${n}" aria-label="${n===25?'25 de dezembro, celebração':'Dia '+n+', Lucas '+n}" ${n===sel?'aria-current="date"':''}><span class="n">${n}</span><span class="m">${n===25?'Natal':'dez'}</span></button>`;
+  }
+  $('#days').innerHTML = h;
+  const s = $('#days .sel'); if (s) s.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+function renderProgress(){
+  const c = myCount();
+  $('#progTxt').textContent = `Você: ${c} de 24`;
+  $('#progBar').style.width = (c/24*100) + '%';
+  $('#hello').textContent = me.name ? `Olá, ${me.name}` : '';
+}
+
+function renderDay(){
+  if (sel === 25) return renderCelebration();
+  const [tema, med, prop] = D[sel-1];
+  const m = mine(sel), lido = !!(m && m.leu);
+  const rs = readers(sel), ws = wordsOf(sel);
+  const link = 'https://www.biblegateway.com/passage/?search=Lucas+' + sel + '&version=NVI-PT';
+  $('#dayView').innerHTML = `
+    <article class="card">
+      <div class="ref"><b>Lucas ${sel}</b><span>${String(sel).padStart(2,'0')}/12${sel===24?' · café de encerramento':''}</span></div>
+      <h2>${esc(tema)}</h2>
+      <p class="med">${esc(med)}</p>
+      <p class="prop"><small>Propósito</small>${esc(prop)}</p>
+      <a class="open" href="${link}" target="_blank" rel="noopener">Abrir Lucas ${sel} na Bíblia</a>
+      <button class="btn ${lido?'done':''}" id="readBtn" type="button" aria-pressed="${lido}">
+        <span class="ck"></span><span>${lido ? 'Li o capítulo' : 'Marcar como lido'}</span></button>
+      <div class="word">
+        <label for="wordIn">Sua frase ou palavra de hoje</label>
+        <textarea id="wordIn" maxlength="200" placeholder="Uma palavra, um versículo, algo que tocou você"></textarea>
+        <button class="btn ghost" id="wordBtn" type="button">Compartilhar com o grupo</button>
+        <div class="hint" id="wordHint"></div>
+      </div>
+    </article>
+    <section class="group">
+      <h3><span class="star"></span>O grupo em Lucas ${sel}</h3>
+      ${rs.length ? `<div class="who">${rs.map(r=>`<span class="chip">${esc(r.nome)}</span>`).join('')}</div>`
+                  : `<p class="empty">Ninguém marcou a leitura ainda.</p>`}
+      ${ws.length ? `<ul class="words">${ws.map(w=>`<li><b>${esc(w.nome)}</b><span>${esc(w.palavra)}</span></li>`).join('')}</ul>`
+                  : `<p class="empty">As palavras do grupo aparecem aqui.</p>`}
+    </section>`;
+  $('#wordIn').value = (m && m.palavra) || '';
+  $('#readBtn').onclick = toggleRead;
+  $('#wordBtn').onclick = saveWord;
+}
+
+function renderCelebration(){
+  const names = {};
+  items.forEach(i => { if (i.leu){ const k = norm(i.nome); names[k] = names[k] || { nome:i.nome, n:0 }; names[k].n++; } });
+  const list = Object.values(names).sort((a,b)=>b.n-a.n || a.nome.localeCompare(b.nome));
+  $('#dayView').innerHTML = `
+    <article class="card celebra">
+      <div class="ref"><b>25/12</b><span>Natal</span></div>
+      <h2>Celebração e confraternização</h2>
+      <p class="med">Lemos juntas a história de Cristo, do anúncio a Maria ao túmulo vazio. Que esse caminho continue em cada uma.</p>
+      <h3 style="font-size:20px;margin-top:6px">Nossa caminhada</h3>
+      ${list.length ? `<ul class="walk">${list.map(p=>`<li><span>${esc(p.nome)}</span><i><b style="width:${p.n/24*100}%"></b></i><em>${p.n}/24</em></li>`).join('')}</ul>`
+                    : `<p class="empty">A caminhada do grupo aparece aqui.</p>`}
+    </article>`;
+}
+
+function render(){ renderProgress(); renderDays(); renderDay(); }
+
+/* ---------- ações ---------- */
+function upsertLocal(day, patch){
+  let m = mine(day);
+  if (!m){ m = { nome: me.name, dia: day, leu:false, palavra:'' }; items.push(m); }
+  Object.assign(m, patch);
+  return m;
+}
+
+async function toggleRead(){
+  if (busy) return; busy = true;
+  const before = { ...(mine(sel) || { leu:false, palavra:'' }) };
+  const m = upsertLocal(sel, { leu: !before.leu });
+  render();
+  try { await api({ acao:'salvar', nome: me.name, dia: sel, leu: m.leu, palavra: m.palavra }); status(''); }
+  catch(e){ upsertLocal(sel, { leu: before.leu }); render(); status(friendly(e)); }
+  busy = false;
+}
+
+async function saveWord(){
+  if (busy) return;
+  const txt = $('#wordIn').value.trim().slice(0,200);
+  const before = { ...(mine(sel) || { leu:false, palavra:'' }) };
+  if (txt === before.palavra){ $('#wordHint').textContent = 'Nada mudou.'; return; }
+  busy = true; $('#wordBtn').disabled = true; $('#wordHint').textContent = 'Enviando...';
+  const m = upsertLocal(sel, { palavra: txt });
+  try {
+    await api({ acao:'salvar', nome: me.name, dia: sel, leu: m.leu, palavra: txt });
+    busy = false; render(); $('#wordHint').textContent = txt ? 'Compartilhado com o grupo.' : 'Palavra removida.';
+  } catch(e){
+    upsertLocal(sel, { palavra: before.palavra }); busy = false; render();
+    $('#wordIn').value = txt; $('#wordHint').textContent = friendly(e);
+  }
+}
+
+async function refresh(){
+  if (busy) return;
+  try { const j = await api({ acao:'listar' }); items = j.itens || []; status(''); if (!busy && document.activeElement?.id !== 'wordIn') render(); }
+  catch(e){ status(friendly(e)); }
+}
+
+function logout(msg){
+  store.del('l124_name');
+  me = { name:'' }; items = [];
+  showGate(msg);
+}
+
+function showGate(msg){
+  $('#app').hidden = true; $('#gate').hidden = false;
+  $('#gErr').textContent = msg || '';
+}
+
+async function showApp(){
+  $('#gate').hidden = true; $('#app').hidden = false;
+  render(); status('Carregando o grupo...');
+  await refresh();
+}
+
+/* ---------- eventos ---------- */
+$('#days').addEventListener('click', e => {
+  const b = e.target.closest('.d'); if (!b) return;
+  sel = Number(b.dataset.d); render(); window.scrollTo({ top: 0 });
+});
+
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#gName').value.trim().replace(/\s+/g,' ');
+  if (!name) return;
+  $('#gBtn').disabled = true; $('#gErr').textContent = '';
+  me = { name };
+  try {
+    const j = await api({ acao:'listar' });
+    items = j.itens || [];
+    store.set('l124_name', name);
+    $('#gBtn').disabled = false;
+    showApp();
+  } catch(err){
+    $('#gErr').textContent = friendly(err); $('#gBtn').disabled = false;
+  }
+});
+
+$('#swap').addEventListener('click', () => logout(''));
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me.name) refresh(); });
+setInterval(() => { if (!document.hidden && me.name) refresh(); }, 60000);
+
+if (me.name) showApp(); else showGate('');
+}
+</script>
+</body>
+</html>
